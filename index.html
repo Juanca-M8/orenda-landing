@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orenda — Diseño que celebra · Vasos de cristal con tapa de bambú</title>
+  <meta name="description" content="Papelería personalizada y vasos de cristal con tapa de bambú diseñados desde cero para tu celebración." />
+
+  <!-- Tailwind via CDN para prototipo. En producción usar build local. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías Orenda -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Caveat:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    /* === Tailwind config con paleta oficial Orenda (7 voces + tinta + crema) === */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:      '#F5F2EC',  // fondo papel — sagrado
+            ink:        '#1B1B1B',
+            'ink-soft': '#3a3a3a',
+            periwinkle: '#A9C0E4',  // calma
+            indigo:     '#3B4A8C',  // gravedad
+            coral:      '#F08C7A',  // calidez
+            gold:       '#E5B85C',  // optimismo
+            tangerine:  '#F2A03D',  // energía
+            chartreuse: '#C9D86A',  // frescura
+          },
+          fontFamily: {
+            ui:    ['Fredoka', 'sans-serif'],   // primaria / UI
+            serif: ['Fraunces', 'serif'],       // editorial
+            hand:  ['Caveat', 'cursive'],       // acento manuscrito
+          },
+          boxShadow: {
+            soft: '0 4px 24px -8px rgba(27,27,27,0.10)',
+            lift: '0 18px 48px -16px rgba(27,27,27,0.18)',
+          },
+          borderRadius: {
+            blob: '40% 60% 55% 45% / 55% 45% 60% 40%',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base — el crema es el ancla, todo respira sobre él */
+    body { background: #F5F2EC; color: #1B1B1B; font-family: 'Fredoka', sans-serif; }
+
+    /* Confetti / formas curvilíneas — dispersión, no cuadrícula */
+    .float-1 { animation: float 9s ease-in-out infinite; }
+    .float-2 { animation: float 11s ease-in-out infinite reverse; }
+    .float-3 { animation: float 13s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    /* Card hover — microinteracción suave */
+    .card-hover { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 22px 48px -16px rgba(27,27,27,0.22); }
+
+    /* Botones — píldora redonda, fluida */
+    .btn-primary {
+      background: #1B1B1B; color: #F5F2EC;
+      padding: 14px 30px; border-radius: 999px; font-weight: 500;
+      transition: transform .2s ease, background .2s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #3B4A8C; transform: translateY(-2px); }
+    .btn-ghost {
+      border: 1.5px solid #1B1B1B; color: #1B1B1B;
+      padding: 12.5px 28px; border-radius: 999px; font-weight: 500;
+      transition: background .2s ease, color .2s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-ghost:hover { background: #1B1B1B; color: #F5F2EC; }
+
+    /* Tag / pill */
+    .tag {
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; font-weight: 500;
+    }
+
+    /* Filter chip */
+    .chip {
+      padding: 8px 16px; border-radius: 999px; border: 1.5px solid #1B1B1B;
+      font-size: 13px; transition: all .15s ease; cursor: pointer; background: transparent;
+    }
+    .chip:hover { background: #1B1B1B0d; }
+    .chip.active { background: #1B1B1B; color: #F5F2EC; }
+
+    /* Color swatch del configurador */
+    .swatch {
+      width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+      border: 2px solid transparent; transition: transform .15s ease, border-color .15s ease;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active { border-color: #1B1B1B; transform: scale(1.1); }
+
+    /* Underline animado en links del nav */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0;
+      background: #F08C7A; transition: width .25s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Scroll suave */
+    html { scroll-behavior: smooth; }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="font-ui antialiased">
+
+  <!-- ==========================================================
+       NAVBAR — minimal, crema translúcido, logo serif
+       ========================================================== -->
+  <header class="sticky top-0 z-50 bg-cream/80 backdrop-blur border-b border-ink/5">
+    <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="font-serif text-2xl tracking-tight">orenda<span class="text-coral">.</span></a>
+      <ul class="hidden md:flex gap-8 text-sm">
+        <li><a href="#productos"  class="nav-link">Productos</a></li>
+        <li><a href="#vasos"      class="nav-link">Vasos</a></li>
+        <li><a href="#configurar" class="nav-link">Personaliza</a></li>
+        <li><a href="#beneficios" class="nav-link">Por qué Orenda</a></li>
+        <li><a href="#contacto"   class="nav-link">Contacto</a></li>
+      </ul>
+      <div class="flex items-center gap-2">
+        <button aria-label="Buscar" class="p-2 rounded-full hover:bg-ink/5 transition">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        </button>
+        <button aria-label="Carrito" class="p-2 rounded-full hover:bg-ink/5 transition relative">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18l-2 13H5L3 6z"/><path d="M8 6V4a4 4 0 0 1 8 0v2"/></svg>
+          <span class="absolute -top-0.5 -right-0.5 bg-coral text-cream text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-medium">2</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==========================================================
+       HERO — confetti en vuelo, dispersión intencional
+       ========================================================== -->
+  <section class="relative overflow-hidden">
+    <!-- Formas dispersas — no cuadrícula -->
+    <svg class="absolute top-12 left-8 w-16 h-16 float-1 opacity-90" viewBox="0 0 100 100"><path d="M50,10 C70,10 90,30 90,50 C90,70 70,90 50,90 C30,90 10,70 10,50 C10,30 30,10 50,10 Z" fill="#F08C7A"/></svg>
+    <svg class="absolute top-32 right-20 w-24 h-24 float-2 opacity-90" viewBox="0 0 100 100"><path d="M30,20 Q60,5 80,30 Q95,60 70,80 Q40,95 20,70 Q5,40 30,20 Z" fill="#A9C0E4"/></svg>
+    <svg class="absolute bottom-24 left-1/3 w-12 h-12 float-3" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#C9D86A"/></svg>
+    <svg class="absolute top-1/2 right-1/4 w-10 h-10 float-1" viewBox="0 0 100 100"><path d="M50,15 L60,40 L85,45 L65,65 L75,90 L50,75 L25,90 L35,65 L15,45 L40,40 Z" fill="#E5B85C"/></svg>
+    <svg class="absolute bottom-32 right-12 w-8 h-8 float-2" viewBox="0 0 100 100"><path d="M50,20 C60,10 80,15 80,35 C80,55 50,80 50,80 C50,80 20,55 20,35 C20,15 40,10 50,20 Z" fill="#F2A03D"/></svg>
+
+    <div class="max-w-7xl mx-auto px-6 pt-20 pb-32 grid md:grid-cols-2 gap-16 items-center relative">
+      <div class="reveal">
+        <p class="font-hand text-2xl text-indigo mb-3">cada celebración merece su propio lenguaje</p>
+        <h1 class="font-serif text-5xl md:text-7xl leading-[1.05] tracking-tight mb-6">
+          Diseño que <em class="not-italic text-coral">celebra</em>, piezas que se sienten <em class="not-italic text-indigo">tuyas</em>.
+        </h1>
+        <p class="text-lg text-ink-soft mb-8 max-w-md leading-relaxed">
+          Vasos de cristal con tapa de bambú y papelería personalizada — diseñados desde cero para los momentos que vale la pena recordar.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#vasos" class="btn-primary">
+            Explorar colección
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#configurar" class="btn-ghost">Personaliza el tuyo</a>
+        </div>
+        <div class="mt-10 flex items-center gap-6 text-xs text-ink-soft">
+          <span class="flex items-center gap-1">★ 4.9 · más de 200 eventos</span>
+          <span>·</span>
+          <span>envíos a todo México</span>
+        </div>
+      </div>
+
+      <!-- Producto hero: vaso cristal + tapa bambú -->
+      <div class="relative reveal">
+        <div class="absolute inset-6 bg-periwinkle/40 rounded-blob blur-2xl"></div>
+        <div class="relative aspect-square bg-cream rounded-blob flex items-center justify-center shadow-lift">
+          <svg viewBox="0 0 200 280" class="w-2/3 h-auto drop-shadow">
+            <!-- Tapa de bambú -->
+            <ellipse cx="100" cy="40" rx="65" ry="10" fill="#C8A26A"/>
+            <rect x="35" y="38" width="130" height="14" fill="#B98E54"/>
+            <ellipse cx="100" cy="52" rx="65" ry="6" fill="#9A7340"/>
+            <!-- Vidrio -->
+            <path d="M40,60 L52,250 Q52,265 67,270 L133,270 Q148,265 148,250 L160,60 Z" fill="rgba(169,192,228,0.25)" stroke="#7B9DD1" stroke-width="1.5"/>
+            <!-- Brillo -->
+            <path d="M58,80 L62,240" stroke="rgba(255,255,255,0.7)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M70,80 L72,140" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Popote -->
+            <rect x="95" y="20" width="6" height="80" rx="3" fill="#F08C7A"/>
+          </svg>
+        </div>
+        <div class="absolute -bottom-4 -left-4 bg-tangerine text-ink px-4 py-2 rounded-full text-sm font-medium shadow-soft">nuevo · edición Primavera</div>
+        <div class="absolute -top-4 -right-2 bg-chartreuse text-ink px-3 py-1.5 rounded-full text-xs font-medium shadow-soft">eco · reusable</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       PRODUCTOS — visión general
+       ========================================================== -->
+  <section id="productos" class="py-24 bg-cream">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-end justify-between mb-12 reveal">
+        <div>
+          <p class="font-hand text-xl text-coral mb-2">la colección</p>
+          <h2 class="font-serif text-4xl md:text-5xl tracking-tight">Hecho para celebrar.</h2>
+        </div>
+        <a href="#" class="hidden md:inline-flex items-center gap-2 text-sm hover:text-indigo transition">
+          Ver todo <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- Grid principal — 3 categorías -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Card 1: vasos -->
+        <a href="#vasos" class="card-hover bg-white rounded-3xl p-8 shadow-soft block">
+          <div class="aspect-[4/5] bg-periwinkle/30 rounded-2xl mb-6 flex items-center justify-center">
+            <svg viewBox="0 0 200 280" class="w-1/2"><ellipse cx="100" cy="40" rx="55" ry="8" fill="#C8A26A"/><rect x="45" y="38" width="110" height="12" fill="#B98E54"/><path d="M50,55 L60,250 Q60,262 72,265 L128,265 Q140,262 140,250 L150,55 Z" fill="rgba(169,192,228,0.3)" stroke="#7B9DD1" stroke-width="1.5"/></svg>
+          </div>
+          <span class="tag bg-coral/15 text-coral mb-3 inline-block">trending</span>
+          <h3 class="font-serif text-2xl mb-1">Vasos cristal + bambú</h3>
+          <p class="text-sm text-ink-soft">Reutilizables, personalizables, hechos para acompañar.</p>
+          <p class="mt-4 font-medium">desde $389 mxn</p>
+        </a>
+
+        <!-- Card 2: papelería -->
+        <a href="#" class="card-hover bg-white rounded-3xl p-8 shadow-soft block">
+          <div class="aspect-[4/5] bg-coral/20 rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden">
+            <svg viewBox="0 0 100 100" class="w-1/2"><rect x="20" y="25" width="60" height="50" rx="4" fill="white" stroke="#3B4A8C" stroke-width="1.5"/><circle cx="35" cy="40" r="3" fill="#F2A03D"/><circle cx="65" cy="60" r="3" fill="#C9D86A"/><path d="M30 55 Q50 65 70 55" stroke="#F08C7A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <span class="tag bg-indigo/15 text-indigo mb-3 inline-block">a tu medida</span>
+          <h3 class="font-serif text-2xl mb-1">Papelería de evento</h3>
+          <p class="text-sm text-ink-soft">Invitaciones, menús, recuerdos. Diseñados desde cero.</p>
+          <p class="mt-4 font-medium">cotización personalizada</p>
+        </a>
+
+        <!-- Card 3: stickers / detalles -->
+        <a href="#" class="card-hover bg-white rounded-3xl p-8 shadow-soft block">
+          <div class="aspect-[4/5] bg-chartreuse/30 rounded-2xl mb-6 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-1/2"><circle cx="30" cy="35" r="15" fill="#F08C7A"/><circle cx="70" cy="40" r="12" fill="#A9C0E4"/><circle cx="50" cy="65" r="14" fill="#E5B85C"/><circle cx="25" cy="70" r="8" fill="#3B4A8C"/></svg>
+          </div>
+          <span class="tag bg-gold/20 text-ink mb-3 inline-block">best seller</span>
+          <h3 class="font-serif text-2xl mb-1">Stickers y detalles</h3>
+          <p class="text-sm text-ink-soft">Esos pequeños acentos que cuentan toda la historia.</p>
+          <p class="mt-4 font-medium">desde $89 mxn</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       VASOS DE BAMBÚ — sección destacada con catálogo + filtros
+       ========================================================== -->
+  <section id="vasos" class="py-24 bg-white relative overflow-hidden">
+    <!-- Acentos dispersos -->
+    <svg class="absolute top-16 right-16 w-20 h-20 float-1 opacity-50" viewBox="0 0 100 100"><path d="M30,20 Q60,5 80,30 Q95,60 70,80 Q40,95 20,70 Q5,40 30,20 Z" fill="#C9D86A"/></svg>
+    <svg class="absolute bottom-16 left-16 w-14 h-14 float-2 opacity-50" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#F08C7A"/></svg>
+
+    <div class="max-w-7xl mx-auto px-6 relative">
+      <div class="text-center mb-12 reveal">
+        <p class="font-hand text-xl text-tangerine mb-2">— colección destacada —</p>
+        <h2 class="font-serif text-4xl md:text-6xl tracking-tight max-w-2xl mx-auto leading-[1.05]">
+          Vasos que <em class="not-italic text-indigo">acompañan</em>, no decoran.
+        </h2>
+        <p class="mt-4 text-ink-soft max-w-xl mx-auto">
+          Cristal templado, tapa de bambú natural y popote de silicón. Hechos para usarse, lavarse y volver a brillar — fiesta tras fiesta.
+        </p>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="flex flex-wrap items-center justify-center gap-6 mb-12 reveal">
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-wider text-ink-soft">Color</span>
+          <div class="flex gap-2" data-filter-group="color">
+            <button class="chip active" data-filter="all">todos</button>
+            <button class="chip" data-filter="periwinkle">periwinkle</button>
+            <button class="chip" data-filter="coral">coral</button>
+            <button class="chip" data-filter="chartreuse">chartreuse</button>
+            <button class="chip" data-filter="tangerine">tangerine</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-wider text-ink-soft">Diseño</span>
+          <div class="flex gap-2" data-filter-group="design">
+            <button class="chip active" data-filter="all">todos</button>
+            <button class="chip" data-filter="confetti">confetti</button>
+            <button class="chip" data-filter="ondas">ondas</button>
+            <button class="chip" data-filter="liso">liso</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-wider text-ink-soft">Tendencia</span>
+          <div class="flex gap-2" data-filter-group="trend">
+            <button class="chip active" data-filter="all">todos</button>
+            <button class="chip" data-filter="trending">trending</button>
+            <button class="chip" data-filter="bestseller">best seller</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID DE VASOS — dispersión visual via padding asimétrico -->
+      <div id="vaso-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Las cards se inyectan via JS para mantener el HTML limpio -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       BENEFICIOS — por qué Orenda
+       ========================================================== -->
+  <section id="beneficios" class="py-24 bg-cream">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <p class="font-hand text-xl text-indigo mb-2">por qué orenda</p>
+        <h2 class="font-serif text-4xl md:text-5xl tracking-tight">El detalle no es extra. Es el punto.</h2>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-8">
+        <!-- 4 beneficios — íconos circulares de la paleta -->
+        <div class="text-center reveal">
+          <div class="w-20 h-20 mx-auto rounded-blob bg-coral/30 flex items-center justify-center mb-4">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F08C7A" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <h3 class="font-serif text-xl mb-2">Cada pieza, única</h3>
+          <p class="text-sm text-ink-soft">Sin plantillas. Cada pedido se diseña desde cero, para esa persona, ese momento.</p>
+        </div>
+
+        <div class="text-center reveal">
+          <div class="w-20 h-20 mx-auto rounded-blob bg-chartreuse/40 flex items-center justify-center mb-4">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7C8B3A" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
+          </div>
+          <h3 class="font-serif text-xl mb-2">Material que dura</h3>
+          <p class="text-sm text-ink-soft">Vidrio templado, bambú real, papeles fotográficos. Pensados para vivir contigo.</p>
+        </div>
+
+        <div class="text-center reveal">
+          <div class="w-20 h-20 mx-auto rounded-blob bg-periwinkle/50 flex items-center justify-center mb-4">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3B4A8C" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3 class="font-serif text-xl mb-2">Tiempo y agenda</h3>
+          <p class="text-sm text-ink-soft">Reservas con anticipo del 50%. Sabes cuándo, cómo y por qué.</p>
+        </div>
+
+        <div class="text-center reveal">
+          <div class="w-20 h-20 mx-auto rounded-blob bg-tangerine/30 flex items-center justify-center mb-4">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F2A03D" stroke-width="2"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3 class="font-serif text-xl mb-2">Hecho con cariño</h3>
+          <p class="text-sm text-ink-soft">Celebrar merece tomarse en serio. Y nosotros lo tomamos así.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       CONFIGURADOR — personaliza tu vaso en tiempo real
+       ========================================================== -->
+  <section id="configurar" class="py-24 bg-white relative overflow-hidden">
+    <svg class="absolute top-12 left-12 w-12 h-12 float-3 opacity-60" viewBox="0 0 100 100"><path d="M50,15 L60,40 L85,45 L65,65 L75,90 L50,75 L25,90 L35,65 L15,45 L40,40 Z" fill="#E5B85C"/></svg>
+
+    <div class="max-w-7xl mx-auto px-6 relative">
+      <div class="text-center mb-14 reveal">
+        <p class="font-hand text-xl text-coral mb-2">— hazlo tuyo —</p>
+        <h2 class="font-serif text-4xl md:text-5xl tracking-tight">Diseña tu vaso en segundos.</h2>
+        <p class="mt-3 text-ink-soft max-w-lg mx-auto">Color, motivo y tu nombre o frase. Ves los cambios al instante.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <!-- VISTA PREVIA -->
+        <div class="relative">
+          <div class="absolute inset-8 bg-periwinkle/30 rounded-blob blur-2xl"></div>
+          <div class="relative aspect-square bg-cream rounded-blob flex items-center justify-center shadow-lift">
+            <svg id="preview-svg" viewBox="0 0 200 320" class="w-2/3 h-auto">
+              <!-- Tapa bambú -->
+              <ellipse cx="100" cy="50" rx="65" ry="10" fill="#C8A26A"/>
+              <rect x="35" y="48" width="130" height="14" fill="#B98E54"/>
+              <ellipse cx="100" cy="62" rx="65" ry="6" fill="#9A7340"/>
+              <!-- Vidrio -->
+              <path d="M40,70 L52,280 Q52,295 67,300 L133,300 Q148,295 148,280 L160,70 Z"
+                    fill="rgba(169,192,228,0.20)" stroke="#7B9DD1" stroke-width="1.5"/>
+              <!-- Brillos -->
+              <path d="M58,90 L62,270" stroke="rgba(255,255,255,0.7)" stroke-width="3" stroke-linecap="round"/>
+              <!-- Popote (cambia color con accent) -->
+              <rect id="preview-straw" x="95" y="30" width="6" height="80" rx="3" fill="#F08C7A"/>
+
+              <!-- Banda accent (color elegido) -->
+              <g id="preview-band">
+                <path d="M52,180 L148,180 L150,210 L50,210 Z" fill="#F08C7A" opacity="0.85"/>
+              </g>
+
+              <!-- Motivo (se reemplaza por JS) -->
+              <g id="preview-design"></g>
+
+              <!-- Texto personalizado -->
+              <text id="preview-text" x="100" y="200" text-anchor="middle"
+                    font-family="Caveat, cursive" font-size="22" fill="#FFFFFF">Mariana</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CONTROLES -->
+        <div class="space-y-8">
+          <!-- 1. Color -->
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-ink-soft mb-3">1 · Color del acento</label>
+            <div class="flex gap-3" id="color-picker">
+              <button class="swatch active" style="background:#F08C7A" data-color="#F08C7A" aria-label="Coral"></button>
+              <button class="swatch" style="background:#A9C0E4" data-color="#A9C0E4" aria-label="Periwinkle"></button>
+              <button class="swatch" style="background:#3B4A8C" data-color="#3B4A8C" aria-label="Indigo"></button>
+              <button class="swatch" style="background:#E5B85C" data-color="#E5B85C" aria-label="Gold"></button>
+              <button class="swatch" style="background:#F2A03D" data-color="#F2A03D" aria-label="Tangerine"></button>
+              <button class="swatch" style="background:#C9D86A" data-color="#C9D86A" aria-label="Chartreuse"></button>
+            </div>
+          </div>
+
+          <!-- 2. Diseño -->
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-ink-soft mb-3">2 · Motivo</label>
+            <div class="grid grid-cols-4 gap-3" id="design-picker">
+              <button class="design-btn aspect-square rounded-2xl border-2 border-ink/15 hover:border-ink active flex items-center justify-center" data-design="liso">
+                <span class="text-xs">liso</span>
+              </button>
+              <button class="design-btn aspect-square rounded-2xl border-2 border-ink/15 hover:border-ink flex items-center justify-center" data-design="puntos">
+                <svg viewBox="0 0 40 40" class="w-6 h-6"><circle cx="10" cy="10" r="3" fill="#1B1B1B"/><circle cx="30" cy="14" r="3" fill="#1B1B1B"/><circle cx="20" cy="28" r="3" fill="#1B1B1B"/></svg>
+              </button>
+              <button class="design-btn aspect-square rounded-2xl border-2 border-ink/15 hover:border-ink flex items-center justify-center" data-design="ondas">
+                <svg viewBox="0 0 40 40" class="w-7 h-7"><path d="M5 20 Q12 12 20 20 T35 20" stroke="#1B1B1B" stroke-width="2" fill="none"/></svg>
+              </button>
+              <button class="design-btn aspect-square rounded-2xl border-2 border-ink/15 hover:border-ink flex items-center justify-center" data-design="confetti">
+                <svg viewBox="0 0 40 40" class="w-6 h-6"><circle cx="10" cy="12" r="2" fill="#F08C7A"/><circle cx="28" cy="10" r="2" fill="#3B4A8C"/><rect x="15" y="22" width="4" height="4" fill="#E5B85C"/><circle cx="30" cy="28" r="2" fill="#C9D86A"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Texto personalizado -->
+          <div>
+            <label for="custom-text" class="block text-xs uppercase tracking-wider text-ink-soft mb-3">3 · Tu nombre o frase (máx 20 caracteres)</label>
+            <input id="custom-text" type="text" maxlength="20" value="Mariana"
+                   class="w-full px-5 py-3.5 rounded-full border-2 border-ink/15 focus:border-indigo outline-none text-lg font-serif italic transition" />
+          </div>
+
+          <!-- Resumen + CTA -->
+          <div class="border-t border-ink/10 pt-6 flex items-center justify-between">
+            <div>
+              <p class="text-sm text-ink-soft">Tu vaso personalizado</p>
+              <p class="text-2xl font-serif">$429 <span class="text-sm text-ink-soft font-ui">mxn</span></p>
+            </div>
+            <button class="btn-primary">
+              Reservar (50% anticipo)
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       TESTIMONIOS — voces reales, no estrellas vacías
+       ========================================================== -->
+  <section class="py-24 bg-cream relative overflow-hidden">
+    <svg class="absolute top-12 right-1/4 w-10 h-10 float-2 opacity-50" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#A9C0E4"/></svg>
+
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-12 reveal">
+        <p class="font-hand text-xl text-coral mb-2">— lo que dicen —</p>
+        <h2 class="font-serif text-4xl md:text-5xl tracking-tight">Celebraciones que dejaron huella.</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="bg-white p-8 rounded-3xl shadow-soft reveal">
+          <div class="flex gap-1 mb-4 text-tangerine">★★★★★</div>
+          <p class="font-serif text-lg leading-relaxed mb-6">"Mis invitados se llevaron el vaso a casa y me siguen mandando fotos usándolo. Eso ya dice todo."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-coral/30 flex items-center justify-center font-serif text-indigo">M</div>
+            <div>
+              <p class="font-medium text-sm">Mariana G.</p>
+              <p class="text-xs text-ink-soft">boda · CDMX</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-white p-8 rounded-3xl shadow-soft reveal">
+          <div class="flex gap-1 mb-4 text-tangerine">★★★★★</div>
+          <p class="font-serif text-lg leading-relaxed mb-6">"Pedí invitaciones y terminamos con todo: stickers, vasos, menús. Cada cosa con la misma alma."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-periwinkle/40 flex items-center justify-center font-serif text-indigo">A</div>
+            <div>
+              <p class="font-medium text-sm">Andrea L.</p>
+              <p class="text-xs text-ink-soft">cumpleaños 30 · Querétaro</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-white p-8 rounded-3xl shadow-soft reveal">
+          <div class="flex gap-1 mb-4 text-tangerine">★★★★★</div>
+          <p class="font-serif text-lg leading-relaxed mb-6">"Me escucharon. No me vendieron una plantilla, escucharon lo que quería y lo hicieron mejor."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-chartreuse/50 flex items-center justify-center font-serif text-indigo">R</div>
+            <div>
+              <p class="font-medium text-sm">Renata V.</p>
+              <p class="text-xs text-ink-soft">baby shower · Monterrey</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       CTA FINAL
+       ========================================================== -->
+  <section class="py-24 bg-indigo text-cream relative overflow-hidden">
+    <svg class="absolute -top-10 -left-10 w-48 h-48 opacity-20" viewBox="0 0 100 100"><path d="M30,20 Q60,5 80,30 Q95,60 70,80 Q40,95 20,70 Q5,40 30,20 Z" fill="#F08C7A"/></svg>
+    <svg class="absolute -bottom-16 -right-16 w-64 h-64 opacity-20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#C9D86A"/></svg>
+
+    <div class="max-w-3xl mx-auto px-6 text-center relative">
+      <p class="font-hand text-2xl text-coral mb-3">¿lista para empezar?</p>
+      <h2 class="font-serif text-4xl md:text-6xl tracking-tight mb-6 leading-[1.05]">
+        Cuéntanos tu celebración.
+      </h2>
+      <p class="text-cream/80 mb-8 max-w-xl mx-auto">
+        Escríbenos por Instagram o WhatsApp. Respondemos en horas, no en días.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="https://instagram.com/orenda.social" class="btn-primary !bg-cream !text-ink hover:!bg-coral hover:!text-cream">
+          @orenda.social
+        </a>
+        <a href="#" class="btn-ghost !border-cream !text-cream hover:!bg-cream hover:!text-ink">
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       FOOTER
+       ========================================================== -->
+  <footer id="contacto" class="bg-ink text-cream/80 py-16">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-10">
+      <div class="md:col-span-2">
+        <p class="font-serif text-3xl text-cream mb-3">orenda<span class="text-coral">.</span></p>
+        <p class="text-sm leading-relaxed max-w-sm">
+          Diseño social y papelería creativa. Convertimos cada celebración en algo único, pensado y tuyo.
+        </p>
+      </div>
+      <div>
+        <p class="text-cream font-medium text-sm mb-4">Tienda</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#vasos" class="hover:text-coral transition">Vasos</a></li>
+          <li><a href="#" class="hover:text-coral transition">Papelería</a></li>
+          <li><a href="#" class="hover:text-coral transition">Stickers</a></li>
+          <li><a href="#configurar" class="hover:text-coral transition">Personaliza</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-cream font-medium text-sm mb-4">Contacto</p>
+        <ul class="space-y-2 text-sm">
+          <li>Lun–Vie 10am–8pm</li>
+          <li>Sáb–Dom 12pm–6pm</li>
+          <li><a href="https://instagram.com/orenda.social" class="hover:text-coral transition">@orenda.social</a></li>
+          <li>WhatsApp · email</li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-cream/10 flex flex-wrap justify-between gap-4 text-xs text-cream/50">
+      <p>© 2026 Orenda. Cada pieza, única.</p>
+      <p>Aceptamos: tarjeta · transferencia · efectivo · 50% anticipo</p>
+    </div>
+  </footer>
+
+  <!-- ==========================================================
+       JAVASCRIPT — filtros, configurador, reveal on scroll
+       ========================================================== -->
+  <script>
+    /* ------------------------------------------------------------
+       1. CATÁLOGO DE VASOS — data-driven para mantener HTML limpio
+       ------------------------------------------------------------ */
+    const VASOS = [
+      { id: 1, name: 'Confetti Coral',     color: 'coral',      design: 'confetti', trend: 'trending',   price: 429, swatch: '#F08C7A' },
+      { id: 2, name: 'Ondas Periwinkle',   color: 'periwinkle', design: 'ondas',    trend: 'bestseller', price: 429, swatch: '#A9C0E4' },
+      { id: 3, name: 'Liso Chartreuse',    color: 'chartreuse', design: 'liso',     trend: 'trending',   price: 389, swatch: '#C9D86A' },
+      { id: 4, name: 'Confetti Tangerina', color: 'tangerine',  design: 'confetti', trend: 'bestseller', price: 449, swatch: '#F2A03D' },
+      { id: 5, name: 'Ondas Coral',        color: 'coral',      design: 'ondas',    trend: 'trending',   price: 429, swatch: '#F08C7A' },
+      { id: 6, name: 'Liso Periwinkle',    color: 'periwinkle', design: 'liso',     trend: 'bestseller', price: 389, swatch: '#A9C0E4' },
+      { id: 7, name: 'Confetti Chartreuse',color: 'chartreuse', design: 'confetti', trend: 'trending',   price: 449, swatch: '#C9D86A' },
+      { id: 8, name: 'Ondas Tangerina',    color: 'tangerine',  design: 'ondas',    trend: 'bestseller', price: 429, swatch: '#F2A03D' },
+    ];
+
+    /* Render una card de vaso — SVG inline, tag dinámico por trend */
+    function renderVasoCard(v) {
+      const trendTag = v.trend === 'trending'
+        ? '<span class="tag bg-coral/15 text-coral">trending</span>'
+        : '<span class="tag bg-gold/20 text-ink">best seller</span>';
+
+      // Diseño aplicado al vaso preview
+      let designSVG = '';
+      if (v.design === 'confetti') {
+        designSVG = `
+          <circle cx="75" cy="180" r="3" fill="${v.swatch}"/>
+          <circle cx="120" cy="200" r="3" fill="${v.swatch}"/>
+          <circle cx="95" cy="220" r="3" fill="${v.swatch}"/>
+          <rect x="105" y="170" width="5" height="5" fill="${v.swatch}" transform="rotate(20 107 172)"/>`;
+      } else if (v.design === 'ondas') {
+        designSVG = `<path d="M55,200 Q75,190 95,200 T135,200 T175,200" stroke="${v.swatch}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      } else {
+        // liso — banda
+        designSVG = `<path d="M52,190 L148,190 L150,215 L50,215 Z" fill="${v.swatch}" opacity="0.85"/>`;
+      }
+
+      return `
+        <article class="card-hover bg-cream rounded-3xl p-6 shadow-soft"
+                 data-color="${v.color}" data-design="${v.design}" data-trend="${v.trend}">
+          <div class="aspect-square bg-white rounded-2xl mb-4 flex items-center justify-center relative">
+            <div class="absolute top-3 left-3">${trendTag}</div>
+            <svg viewBox="0 0 200 280" class="w-1/2">
+              <ellipse cx="100" cy="50" rx="55" ry="8" fill="#C8A26A"/>
+              <rect x="45" y="48" width="110" height="12" fill="#B98E54"/>
+              <ellipse cx="100" cy="60" rx="55" ry="5" fill="#9A7340"/>
+              <path d="M50,65 L60,250 Q60,262 72,265 L128,265 Q140,262 140,250 L150,65 Z"
+                    fill="rgba(169,192,228,0.25)" stroke="#7B9DD1" stroke-width="1.5"/>
+              <path d="M65,80 L68,240" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-linecap="round"/>
+              ${designSVG}
+            </svg>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-serif text-lg leading-tight">${v.name}</h3>
+              <p class="text-xs text-ink-soft mt-1 capitalize">${v.design} · cristal + bambú</p>
+            </div>
+            <p class="font-medium whitespace-nowrap">$${v.price}</p>
+          </div>
+          <button class="mt-4 w-full btn-ghost !py-2.5 !text-sm justify-center">Ver detalle</button>
+        </article>`;
+    }
+
+    /* Inyectar grid inicial */
+    const grid = document.getElementById('vaso-grid');
+    grid.innerHTML = VASOS.map(renderVasoCard).join('');
+
+    /* ------------------------------------------------------------
+       2. FILTROS — combinables (color × diseño × trend)
+       ------------------------------------------------------------ */
+    const activeFilters = { color: 'all', design: 'all', trend: 'all' };
+
+    document.querySelectorAll('[data-filter-group]').forEach(group => {
+      const groupName = group.dataset.filterGroup;
+      group.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeFilters[groupName] = chip.dataset.filter;
+          applyFilters();
+        });
+      });
+    });
+
+    function applyFilters() {
+      grid.querySelectorAll('article').forEach(card => {
+        const matchColor  = activeFilters.color  === 'all' || card.dataset.color  === activeFilters.color;
+        const matchDesign = activeFilters.design === 'all' || card.dataset.design === activeFilters.design;
+        const matchTrend  = activeFilters.trend  === 'all' || card.dataset.trend  === activeFilters.trend;
+        card.style.display = (matchColor && matchDesign && matchTrend) ? '' : 'none';
+      });
+    }
+
+    /* ------------------------------------------------------------
+       3. CONFIGURADOR — vista previa en tiempo real
+       ------------------------------------------------------------ */
+    const state = { color: '#F08C7A', design: 'liso', text: 'Mariana' };
+    const $band   = document.getElementById('preview-band');
+    const $straw  = document.getElementById('preview-straw');
+    const $design = document.getElementById('preview-design');
+    const $text   = document.getElementById('preview-text');
+
+    /* Color */
+    document.querySelectorAll('#color-picker .swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        document.querySelectorAll('#color-picker .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.color = s.dataset.color;
+        renderPreview();
+      });
+    });
+
+    /* Diseño */
+    document.querySelectorAll('#design-picker .design-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#design-picker .design-btn').forEach(x => x.classList.remove('active','border-ink'));
+        b.classList.add('active','border-ink');
+        state.design = b.dataset.design;
+        renderPreview();
+      });
+    });
+
+    /* Texto */
+    document.getElementById('custom-text').addEventListener('input', e => {
+      state.text = e.target.value;
+      renderPreview();
+    });
+
+    /* Render principal: actualiza banda, motivo y texto */
+    function renderPreview() {
+      $straw.setAttribute('fill', state.color);
+
+      // Banda + motivo según diseño elegido
+      if (state.design === 'liso') {
+        $band.innerHTML = `<path d="M52,180 L148,180 L150,225 L50,225 Z" fill="${state.color}" opacity="0.85"/>`;
+        $design.innerHTML = '';
+        $text.setAttribute('fill', '#FFFFFF');
+        $text.setAttribute('y', '210');
+      } else if (state.design === 'puntos') {
+        $band.innerHTML = '';
+        $design.innerHTML = `
+          <circle cx="65" cy="180" r="4" fill="${state.color}"/>
+          <circle cx="100" cy="170" r="4" fill="${state.color}"/>
+          <circle cx="135" cy="180" r="4" fill="${state.color}"/>
+          <circle cx="80" cy="230" r="4" fill="${state.color}"/>
+          <circle cx="120" cy="230" r="4" fill="${state.color}"/>
+        `;
+        $text.setAttribute('fill', state.color);
+        $text.setAttribute('y', '205');
+      } else if (state.design === 'ondas') {
+        $band.innerHTML = '';
+        $design.innerHTML = `
+          <path d="M55,180 Q75,170 95,180 T135,180 T175,180" stroke="${state.color}" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M55,230 Q75,220 95,230 T135,230 T175,230" stroke="${state.color}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+        `;
+        $text.setAttribute('fill', state.color);
+        $text.setAttribute('y', '210');
+      } else if (state.design === 'confetti') {
+        $band.innerHTML = '';
+        $design.innerHTML = `
+          <circle cx="65" cy="175" r="3" fill="#F08C7A"/>
+          <circle cx="135" cy="180" r="3" fill="#3B4A8C"/>
+          <rect x="80" y="172" width="6" height="6" fill="#E5B85C" transform="rotate(15 83 175)"/>
+          <circle cx="120" cy="225" r="3" fill="#C9D86A"/>
+          <circle cx="75" cy="230" r="3" fill="${state.color}"/>
+        `;
+        $text.setAttribute('fill', state.color);
+        $text.setAttribute('y', '205');
+      }
+
+      $text.textContent = state.text || '';
+    }
+
+    /* ------------------------------------------------------------
+       4. REVEAL ON SCROLL — microinteracción suave
+       ------------------------------------------------------------ */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* Render inicial del preview */
+    renderPreview();
+  </script>
+</body>
+</html>
